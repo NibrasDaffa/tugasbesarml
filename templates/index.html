@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediksi Harga Rumah – PT Rumah Impian Properti (Machine Learning CRISP-DM)</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+</head>
+<body>
+{% raw %}
+  <div id="app" class="page-wrapper">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon">🏠</div>
+          <div>
+            <h1>PT Rumah Impian Properti</h1>
+            <p>Sistem Estimasi Harga Jual Rumah Berbasis Machine Learning (CRISP-DM)</p>
+          </div>
+        </div>
+        <div class="model-pill" v-if="modelInfo">
+          <span class="dot-online"></span>
+          <span>Model Aktif: <strong>{{ modelInfo.model_file }}</strong></span>
+          <span class="sep">|</span>
+          <span>Test R²: <strong>{{ modelInfo.metrics.test_r2 }}</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Preset Bar -->
+      <section class="preset-bar">
+        <span class="preset-label">Contoh Cepat Spesifikasi Rumah:</span>
+        <button type="button" class="btn-chip" @click="applyPreset('keluarga')">🏡 Rumah Keluarga Modern</button>
+        <button type="button" class="btn-chip" @click="applyPreset('eksekutif')">🏛️ Villa Eksekutif Mewah</button>
+        <button type="button" class="btn-chip" @click="applyPreset('minimalis')">🏘️ Rumah Minimalis Ekonomis</button>
+      </section>
+
+      <div class="grid-main">
+        <!-- Panel Kiri: Form Input User Interface -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Spesifikasi Properti</h2>
+            <span class="subtitle">Masukkan karakteristik fisik rumah untuk ditaksir oleh model Goodfit</span>
+          </div>
+
+          <form @submit.prevent="submitPredict" class="form-grid">
+            <div class="form-group full-col">
+              <label>
+                Kualitas Material & Finishing (OverallQual):
+                <strong class="highlight-val">{{ form.OverallQual }} / 10 – {{ qualityLabel }}</strong>
+              </label>
+              <input type="range" min="1" max="10" step="1" v-model.number="form.OverallQual" class="range-slider" />
+              <div class="range-marks">
+                <span>1 (Sangat Sederhana)</span>
+                <span>5 (Standar)</span>
+                <span>10 (Sangat Mewah)</span>
+              </div>
+            </div>
+
+            <div class="form-group full-col">
+              <label>Lokasi / Kawasan Perumahan (Neighborhood)</label>
+              <select v-model="form.Neighborhood">
+                <option v-for="nb in neighborhoods" :key="nb.code" :value="nb.code">
+                  {{ nb.label }} ({{ nb.code }}) — Median Pasar ${{ formatNumber(nb.median_usd) }}
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Luas Bangunan Utama (sqft) <small>≈ {{ Math.round(form.GrLivArea * 0.0929) }} m²</small></label>
+              <input type="number" min="300" max="6000" step="10" v-model.number="form.GrLivArea" required />
+            </div>
+
+            <div class="form-group">
+              <label>Luas Basement (sqft) <small>≈ {{ Math.round(form.TotalBsmtSF * 0.0929) }} m²</small></label>
+              <input type="number" min="0" max="4000" step="10" v-model.number="form.TotalBsmtSF" required />
+            </div>
+
+            <div class="form-group">
+              <label>Luas Tanah / Kavling (sqft) <small>≈ {{ Math.round(form.LotArea * 0.0929) }} m²</small></label>
+              <input type="number" min="1000" max="100000" step="50" v-model.number="form.LotArea" required />
+            </div>
+
+            <div class="form-group">
+              <label>Kapasitas Garasi (Mobil)</label>
+              <select v-model.number="form.GarageCars">
+                <option :value="0">0 Mobil (Tanpa Garasi)</option>
+                <option :value="1">1 Mobil</option>
+                <option :value="2">2 Mobil</option>
+                <option :value="3">3 Mobil</option>
+                <option :value="4">4 Mobil</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Tahun Dibangun (YearBuilt)</label>
+              <input type="number" min="1880" max="2026" v-model.number="form.YearBuilt" required />
+            </div>
+
+            <div class="form-group">
+              <label>Tahun Renovasi Terakhir</label>
+              <input type="number" :min="form.YearBuilt" max="2026" v-model.number="form.YearRemodAdd" required />
+            </div>
+
+            <div class="form-group">
+              <label>Kamar Mandi Utama (Full Bath)</label>
+              <input type="number" min="0" max="4" v-model.number="form.FullBath" required />
+            </div>
+
+            <div class="form-group">
+              <label>Kamar Mandi Tambahan (Half Bath)</label>
+              <input type="number" min="0" max="3" v-model.number="form.HalfBath" required />
+            </div>
+
+            <div class="form-group full-col">
+              <label>Jumlah Ruang Perapian / Fireplace</label>
+              <input type="number" min="0" max="4" v-model.number="form.Fireplaces" required />
+            </div>
+
+            <div class="form-actions full-col">
+              <button type="submit" class="btn-primary" :disabled="loading">
+                {{ loading ? 'Memproses Prediksi Model...' : '⚡ Hitung Estimasi Harga Rumah' }}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Panel Kanan: Hasil Prediksi & Info Model -->
+        <aside class="right-col">
+          <section class="card result-card" v-if="result">
+            <div class="badge-goodfit">HASIL PREDIKSI MODEL GOODFIT (.PTH)</div>
+            <div class="price-usd">${{ formatNumber(result.predicted_price_usd) }}</div>
+            <div class="price-idr">Setara ± Rp {{ formatNumber(result.predicted_price_idr) }}</div>
+            <div class="price-range">
+              Rentang Estimasi Wajar (±{{ result.mape_pct }}%):
+              <strong>${{ formatNumber(result.range_low_usd) }} – ${{ formatNumber(result.range_high_usd) }}</strong>
+            </div>
+
+            <div class="derived-box">
+              <h3>Fitur Turunan Otomatis (Feature Engineering)</h3>
+              <div class="derived-grid">
+                <div class="derived-item">
+                  <span>Total Luas (TotalSF)</span>
+                  <strong>{{ formatNumber(result.engineered_features.TotalSF) }} sqft ({{ result.engineered_features.TotalM2 }} m²)</strong>
+                </div>
+                <div class="derived-item">
+                  <span>Total Kamar Mandi</span>
+                  <strong>{{ result.engineered_features.TotalBath }} Unit</strong>
+                </div>
+                <div class="derived-item">
+                  <span>Usia Bangunan</span>
+                  <strong>{{ result.engineered_features.HouseAge }} Tahun</strong>
+                </div>
+                <div class="derived-item">
+                  <span> Kawasan</span>
+                  <strong>{{ result.neighborhood_label }}</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" v-if="modelInfo">
+            <div class="card-header">
+              <h2>Kontribusi Fitur Terpenting Model</h2>
+              <span class="subtitle">Bobot pengaruh fitur pada {{ modelInfo.algorithm }}</span>
+            </div>
+            <div class="imp-list">
+              <div class="imp-row" v-for="fi in modelInfo.feature_importances" :key="fi.feature">
+                <div class="imp-meta">
+                  <span>{{ fi.feature }}</span>
+                  <strong>{{ fi.importance }}%</strong>
+                </div>
+                <div class="imp-track">
+                  <div class="imp-bar" :style="{ width: Math.min(100, fi.importance * 2.2) + '%' }"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <!-- Riwayat Prediksi -->
+      <section class="card history-card" v-if="history.length > 0">
+        <div class="card-header">
+          <h2>Riwayat Penaksiran Sesi Ini</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Kawasan</th>
+                <th>Kualitas</th>
+                <th>Total Luas</th>
+                <th>Tahun</th>
+                <th>Garasi</th>
+                <th>Estimasi Harga (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(item, idx) in history" :key="idx">
+                <td>{{ idx + 1 }}</td>
+                <td>{{ item.neighborhood }}</td>
+                <td>{{ item.qual }} / 10</td>
+                <td>{{ formatNumber(item.totalSf) }} sqft</td>
+                <td>{{ item.year }}</td>
+                <td>{{ item.garage }} Mobil</td>
+                <td class="td-price">${{ formatNumber(item.priceUsd) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Tugas Besar Machine Learning Bagian 3 • Implementasi Model <code>model_harga_rumah_goodfit.pth</code> dengan Flask API &amp; VueJS 3
+    </footer>
+  </div>
+{% endraw %}
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

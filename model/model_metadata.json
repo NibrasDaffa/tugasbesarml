@@ -1,0 +1,210 @@
+{
+  "algorithm": "Gradient Boosting Regressor (Goodfit - Tuned)",
+  "raw_ui_features": [
+    "OverallQual",
+    "GrLivArea",
+    "TotalBsmtSF",
+    "LotArea",
+    "GarageCars",
+    "FullBath",
+    "HalfBath",
+    "Fireplaces",
+    "YearBuilt",
+    "YearRemodAdd",
+    "Neighborhood"
+  ],
+  "model_features": [
+    "OverallQual",
+    "GrLivArea",
+    "TotalBsmtSF",
+    "LotArea",
+    "GarageCars",
+    "FullBath",
+    "HalfBath",
+    "Fireplaces",
+    "YearBuilt",
+    "YearRemodAdd",
+    "Neighborhood",
+    "TotalSF",
+    "HouseAge",
+    "RemodAge",
+    "TotalBath"
+  ],
+  "yr_ref": 2010,
+  "metrics": {
+    "train_rmse": 0.1034,
+    "cv_rmse": 0.1343,
+    "test_rmse": 0.1417,
+    "train_r2": 0.932,
+    "test_r2": 0.8809,
+    "gap_r2": 0.0511,
+    "test_mae_usd": 16201.2,
+    "test_mape_pct": 10.32
+  },
+  "neighborhoods": [
+    {
+      "code": "NridgHt",
+      "median_usd": 315000.0
+    },
+    {
+      "code": "NoRidge",
+      "median_usd": 301500.0
+    },
+    {
+      "code": "StoneBr",
+      "median_usd": 278000.0
+    },
+    {
+      "code": "Timber",
+      "median_usd": 228475.0
+    },
+    {
+      "code": "Somerst",
+      "median_usd": 225500.0
+    },
+    {
+      "code": "Veenker",
+      "median_usd": 218000.0
+    },
+    {
+      "code": "Crawfor",
+      "median_usd": 200624.0
+    },
+    {
+      "code": "ClearCr",
+      "median_usd": 200250.0
+    },
+    {
+      "code": "CollgCr",
+      "median_usd": 197200.0
+    },
+    {
+      "code": "Blmngtn",
+      "median_usd": 191000.0
+    },
+    {
+      "code": "NWAmes",
+      "median_usd": 182900.0
+    },
+    {
+      "code": "Gilbert",
+      "median_usd": 181000.0
+    },
+    {
+      "code": "SawyerW",
+      "median_usd": 179900.0
+    },
+    {
+      "code": "Mitchel",
+      "median_usd": 153500.0
+    },
+    {
+      "code": "NPkVill",
+      "median_usd": 146000.0
+    },
+    {
+      "code": "NAmes",
+      "median_usd": 140000.0
+    },
+    {
+      "code": "SWISU",
+      "median_usd": 139500.0
+    },
+    {
+      "code": "Blueste",
+      "median_usd": 137500.0
+    },
+    {
+      "code": "Sawyer",
+      "median_usd": 135000.0
+    },
+    {
+      "code": "BrkSide",
+      "median_usd": 124300.0
+    },
+    {
+      "code": "Edwards",
+      "median_usd": 119500.0
+    },
+    {
+      "code": "OldTown",
+      "median_usd": 119000.0
+    },
+    {
+      "code": "BrDale",
+      "median_usd": 106000.0
+    },
+    {
+      "code": "IDOTRR",
+      "median_usd": 103000.0
+    },
+    {
+      "code": "MeadowV",
+      "median_usd": 88000.0
+    }
+  ],
+  "feature_importances": [
+    {
+      "feature": "TotalSF",
+      "importance": 33.6
+    },
+    {
+      "feature": "OverallQual",
+      "importance": 31.89
+    },
+    {
+      "feature": "GrLivArea",
+      "importance": 6.76
+    },
+    {
+      "feature": "GarageCars",
+      "importance": 5.63
+    },
+    {
+      "feature": "YearBuilt",
+      "importance": 4.05
+    },
+    {
+      "feature": "HouseAge",
+      "importance": 3.91
+    },
+    {
+      "feature": "RemodAge",
+      "importance": 3.27
+    },
+    {
+      "feature": "LotArea",
+      "importance": 2.73
+    },
+    {
+      "feature": "Fireplaces",
+      "importance": 2.37
+    },
+    {
+      "feature": "TotalBsmtSF",
+      "importance": 1.72
+    },
+    {
+      "feature": "Neighborhood",
+      "importance": 1.67
+    },
+    {
+      "feature": "YearRemodAdd",
+      "importance": 1.63
+    },
+    {
+      "feature": "TotalBath",
+      "importance": 0.57
+    },
+    {
+      "feature": "HalfBath",
+      "importance": 0.15
+    },
+    {
+      "feature": "FullBath",
+      "importance": 0.06
+    }
+  ],
+  "model_file": "model/model_harga_rumah_goodfit.pth",
+  "model_size_kb": 110.6
+}
